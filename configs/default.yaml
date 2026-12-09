@@ -1,0 +1,123 @@
+# ==============================================================================
+# Real-Time Industrial Conveyor Vision System — Master Configuration
+# ==============================================================================
+# Controls calibration, primary YOLO / offline fallback detection, ByteTrack
+# association, multi-zone counting, per-object and independent belt-speed
+# estimation, watchdog recovery, visualization, and FastAPI telemetry serving.
+
+system:
+  name: "conveyor-vision-prod"
+  log_level: "INFO"
+  target_fps: 30.0
+  # Belt speeds below this threshold (m/s) for hold_frames trigger BELT_STOPPED
+  belt_stop_speed_threshold_mps: 0.03
+  belt_stop_hold_frames: 4
+
+watchdog:
+  # Maximum consecutive corrupted/failed frames before reporting ERROR state
+  max_consecutive_errors: 10
+  # Stream reconnection attempts and delay for live RTSP/USB camera feeds
+  reconnect_attempts: 5
+  reconnect_delay_s: 1.5
+
+calibration:
+  # Four corresponding points mapping camera image (u, v) pixels onto the
+  # physical conveyor belt plane (X, Y) in meters via planar homography.
+  # Default matches the 1280x720 perspective camera over a 3.2m x 1.0m belt.
+  image_points:
+    - [180.0, 220.0]
+    - [1100.0, 220.0]
+    - [1220.0, 560.0]
+    - [60.0, 560.0]
+  world_points_m:
+    - [0.0, 0.0]
+    - [3.2, 0.0]
+    - [3.2, 1.0]
+    - [0.0, 1.0]
+  # Unit direction vector of nominal belt travel in world coordinates (+X)
+  belt_direction_world: [1.0, 0.0]
+  # Optional intrinsic camera matrix & radial/tangential distortion coefficients
+  camera_matrix: null
+  dist_coeffs: null
+
+detector:
+  # Primary detector mode:
+  # - "auto": attempts Ultralytics YOLO11/YOLO12 first; gracefully falls back to
+  #           "adaptive_watershed" when offline or weights are unavailable.
+  # - "ultralytics": requires ultralytics + model_path (e.g., yolo11n.pt)
+  # - "onnx": ONNX Runtime YOLO export via model_path
+  # - "adaptive_watershed": zero-weights CIELAB + watershed detector
+  backend: "auto"
+  fallback_backend: "adaptive_watershed"
+  model_path: "yolo11n.pt"
+  confidence_threshold: 0.45
+  nms_iou_threshold: 0.45
+  min_area_px: 900
+  max_area_px: 120000
+  min_width_px: 28
+  min_height_px: 24
+  max_aspect_ratio: 4.5
+  bg_history: 300
+  bg_var_threshold: 24.0
+  watershed_dist_ratio: 0.42
+  morph_kernel_size: 5
+  class_names:
+    0: "parcel"
+
+tracker:
+  high_conf_threshold: 0.55
+  low_conf_threshold: 0.25
+  match_iou_threshold: 0.20
+  second_stage_iou_threshold: 0.15
+  max_time_lost_frames: 20
+  min_hits_to_confirm: 2
+
+counter:
+  # Multi-zone directional counter geometry along calibrated belt X axis (meters)
+  entry_x_min_m: 1.05
+  entry_x_max_m: 1.45
+  trigger_x_m: 1.60
+  exit_x_min_m: 1.70
+  exit_x_max_m: 2.30
+  cooldown_frames: 25
+  max_counted_ids: 5000
+
+object_speed:
+  smoothing_window: 8
+  min_track_points: 3
+  max_speed_mps: 4.5
+  outlier_z_threshold: 2.5
+  freeze_when_belt_stopped: true
+
+belt_speed:
+  # Dilation margin (px) around detected parcels excluded from belt surface flow
+  object_mask_dilation_px: 16
+  # Interior belt ROI in world meters [x_min, y_min, x_max, y_max] avoiding rails
+  belt_roi_world_m: [0.25, 0.10, 2.95, 0.90]
+  # Dense Farneback optical flow settings
+  farneback_pyr_scale: 0.5
+  farneback_levels: 3
+  farneback_winsize: 15
+  farneback_iterations: 3
+  farneback_poly_n: 5
+  farneback_poly_sigma: 1.2
+  # Grid-stratified Shi-Tomasi + Pyramidal LK + RANSAC settings
+  max_corners: 180
+  feature_quality: 0.025
+  min_feature_distance: 14
+  ransac_reproj_thresh_px: 1.8
+  # Adaptive EMA smoothing bounds (slow in steady state, fast on ramps)
+  ema_alpha: 0.32
+  adaptive_ema_fast_alpha: 0.65
+  adaptive_delta_threshold_mps: 0.15
+  max_belt_speed_mps: 4.0
+
+visualizer:
+  draw_zones: true
+  draw_trajectories: true
+  draw_belt_vectors: true
+  trajectory_length: 20
+
+api:
+  host: "127.0.0.1"
+  port: 8000

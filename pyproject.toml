@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "conveyor-vision"
+version = "0.1.0"
+description = "Real-time industrial conveyor vision system for object counting, per-object speed, and independent belt speed estimation."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26.0",
+    "opencv-python>=4.8.0",
+    "scipy>=1.11.0",
+    "pydantic>=2.0.0",
+    "PyYAML>=6.0",
+    "fastapi>=0.110.0",
+    "uvicorn>=0.27.0",
+    "onnxruntime>=1.16.0",
+]
+
+[project.optional-dependencies]
+yolo = [
+    "ultralytics>=8.3.0",
+    "supervision>=0.25.0",
+]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
