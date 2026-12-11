@@ -1,0 +1,240 @@
+[
+  {
+    "image": "fruit_bowl",
+    "variant": "v1",
+    "config": "1 click per product",
+    "clicks": 2,
+    "result": {
+      "apple": {
+        "gt": 6,
+        "tp": 5,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.833
+      },
+      "orange": {
+        "gt": 7,
+        "tp": 6,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.857
+      }
+    },
+    "result_iou": {
+      "apple": {
+        "gt": 6,
+        "tp": 3,
+        "fp": 2,
+        "fn": 3,
+        "precision": 0.6,
+        "recall": 0.5
+      },
+      "orange": {
+        "gt": 7,
+        "tp": 5,
+        "fp": 1,
+        "fn": 2,
+        "precision": 0.833,
+        "recall": 0.714
+      }
+    },
+    "errors": [
+      "FN apple [408, 183, 662, 452]",
+      "FN orange [598, 100, 772, 292]"
+    ],
+    "median_ms": 84.4
+  },
+  {
+    "image": "fruit_bowl",
+    "variant": "v2",
+    "config": "2 clicks per product",
+    "clicks": 4,
+    "result": {
+      "apple": {
+        "gt": 6,
+        "tp": 6,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.75,
+        "recall": 1.0
+      },
+      "orange": {
+        "gt": 7,
+        "tp": 6,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.857,
+        "recall": 0.857
+      }
+    },
+    "result_iou": {
+      "apple": {
+        "gt": 6,
+        "tp": 3,
+        "fp": 5,
+        "fn": 3,
+        "precision": 0.375,
+        "recall": 0.5
+      },
+      "orange": {
+        "gt": 7,
+        "tp": 6,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.857,
+        "recall": 0.857
+      }
+    },
+    "errors": [
+      "FP apple at centre [923, 440] r=47",
+      "FP apple at centre [609, 536] r=38",
+      "FP orange at centre [526, 331] r=87",
+      "FN orange [650, 72, 797, 195]"
+    ],
+    "median_ms": 74.3
+  },
+  {
+    "image": "fruit_bowl",
+    "variant": "v3",
+    "config": "2 + 1 extra apple click (red/yellow apple)",
+    "clicks": 5,
+    "result": {
+      "apple": {
+        "gt": 6,
+        "tp": 5,
+        "fp": 2,
+        "fn": 1,
+        "precision": 0.714,
+        "recall": 0.833
+      },
+      "orange": {
+        "gt": 7,
+        "tp": 6,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.857
+      }
+    },
+    "result_iou": {
+      "apple": {
+        "gt": 6,
+        "tp": 4,
+        "fp": 3,
+        "fn": 2,
+        "precision": 0.571,
+        "recall": 0.667
+      },
+      "orange": {
+        "gt": 7,
+        "tp": 6,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.857
+      }
+    },
+    "errors": [
+      "FP apple at centre [577, 219] r=111",
+      "FP apple at centre [516, 84] r=50",
+      "FN apple [472, 122, 604, 195]",
+      "FN orange [650, 72, 797, 195]"
+    ],
+    "median_ms": 66.1
+  },
+  {
+    "image": "fruit_bucket",
+    "variant": "v1",
+    "config": "1 click per product",
+    "clicks": 2,
+    "result": {
+      "apple": {
+        "gt": 7,
+        "tp": 3,
+        "fp": 0,
+        "fn": 4,
+        "precision": 1.0,
+        "recall": 0.429
+      },
+      "orange": {
+        "gt": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      }
+    },
+    "result_iou": {
+      "apple": {
+        "gt": 7,
+        "tp": 3,
+        "fp": 0,
+        "fn": 4,
+        "precision": 1.0,
+        "recall": 0.429
+      },
+      "orange": {
+        "gt": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      }
+    },
+    "errors": [
+      "FN apple [443, 260, 588, 400]",
+      "FN apple [578, 307, 738, 452]",
+      "FN apple [680, 420, 828, 570]",
+      "FN apple [505, 462, 700, 655]"
+    ],
+    "median_ms": 49.7
+  },
+  {
+    "image": "fruit_bucket",
+    "variant": "v2",
+    "config": "2 clicks for apple, 1 for orange",
+    "clicks": 3,
+    "result": {
+      "apple": {
+        "gt": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "orange": {
+        "gt": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      }
+    },
+    "result_iou": {
+      "apple": {
+        "gt": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "orange": {
+        "gt": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      }
+    },
+    "errors": [],
+    "median_ms": 51.6
+  }
+]
