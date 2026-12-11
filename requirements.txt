@@ -7,6 +7,10 @@ fastapi>=0.110.0
 uvicorn>=0.27.0
 onnxruntime>=1.16.0
 pytest>=8.0.0
+# FastAPI's TestClient (used by tests/test_pipeline_e2e.py) needs an HTTP client:
+# older Starlette imports httpx, Starlette 1.x imports httpx2.
+httpx>=0.27.0
+httpx2>=2.0.0
 # Optional primary deep-learning detector extras (auto-falls back offline if omitted):
 # ultralytics>=8.3.0
 # supervision>=0.25.0

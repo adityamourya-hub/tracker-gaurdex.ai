@@ -54,6 +54,9 @@ python3 -m scripts.serve_dashboard --video data/synthetic_conveyor.mp4 --loop
 
 # 4. Run the tests
 python3 -m pytest -v
+
+# 5. Optional: run on real Pexels footage (needs curl and ffmpeg)
+./scripts/fetch_real_clips.sh
 ```
 
 The end-to-end test processes the full demo video, so the test run takes a couple of minutes on a laptop.
@@ -147,6 +150,8 @@ Some honest context for these numbers:
 - **It is one synthetic clip.** The config was tuned on the same kind of scene, so treat this as a regression check that everything works together, not as proof that it will be this accurate on a real line.
 - **Speed depends heavily on hardware.** On a slower 4-core cloud VM the same run took about 130 ms per frame, which is roughly 7 to 8 FPS. Most of that time goes to the dense optical flow for the belt speed.
 - **Real footage will be harder.** Real parcels have height, belts can be plain and textureless, and lighting can be worse than in the simulation.
+
+I have since run it on three free real conveyor clips from Pexels. Belt speed and stop detection held up, but counting did not: the classical detector over-counts when it splits or merges parcels and misses dark mailers. Details, numbers and a one-command reproduction are in [docs/REAL_FOOTAGE.md](docs/REAL_FOOTAGE.md).
 
 ---
 
