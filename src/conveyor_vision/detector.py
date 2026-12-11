@@ -320,6 +320,11 @@ class AdaptiveForegroundDetector(BaseDetector):
         chroma_dist = np.sqrt(da * da + db * db)
         lum_pos = np.maximum(0.0, dl)
         score_map = 1.65 * chroma_dist + 0.85 * lum_pos
+        if self.config.dark_margin_l > 0.0:
+            # Much darker than the belt (e.g. black mailers on a grey belt). The
+            # margin keeps ordinary shadows, which are only mildly darker, out.
+            lum_neg = np.maximum(0.0, -dl - float(self.config.dark_margin_l))
+            score_map = score_map + 0.85 * lum_neg
 
         fg_mask = (score_map > float(self.config.bg_var_threshold)).astype(np.uint8) * 255
         if roi_mask is not None:

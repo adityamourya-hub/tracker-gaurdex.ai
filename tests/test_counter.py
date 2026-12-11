@@ -101,3 +101,54 @@ def test_multizone_counter_forward_only_and_no_double_count() -> None:
 
     assert counter.cumulative_count == 1
     logger.debug("Exiting test_multizone_counter_forward_only_and_no_double_count")
+
+
+def _run_counter(det_rows, counter_cfg: CounterConfig) -> MultiZoneCounter:
+    """Feed per-frame detection lists through tracker, speed and counter."""
+    calibrator = _build_identity_calibrator()
+    tracker = ByteTrackTracker(TrackerConfig(min_hits_to_confirm=2), calibrator)
+    counter = MultiZoneCounter(counter_cfg)
+    speed_est = ObjectSpeedEstimator(ObjectSpeedConfig(min_track_points=2), calibrator)
+    for idx, dets in enumerate(det_rows):
+        tracks = tracker.update(dets, frame_idx=idx, timestamp_s=idx / 30.0)
+        speeds = speed_est.estimate(tracks, belt_stopped=False)
+        counter.update(tracks, speeds, frame_idx=idx, timestamp_s=idx / 30.0)
+    return counter
+
+
+def test_fragment_inside_parcel_box_is_not_counted() -> None:
+    """A small box riding inside a larger parcel's box is one object, not two."""
+    rows = []
+    for i in range(12):
+        x = 100.0 + i * 10.0
+        rows.append(
+            [
+                Detection(bbox=(x - 40, 60.0, x + 40, 140.0), confidence=0.92),
+                Detection(bbox=(x - 10, 90.0, x + 15, 120.0), confidence=0.80),
+            ]
+        )
+    counter = _run_counter(rows, CounterConfig(trigger_x_m=1.6, exit_x_min_m=1.7, exit_x_max_m=2.4))
+    assert counter.cumulative_count == 1
+
+
+def test_side_by_side_parcels_are_both_counted() -> None:
+    """Fragment suppression must not merge two real parcels moving side by side."""
+    rows = []
+    for i in range(12):
+        x = 100.0 + i * 10.0
+        rows.append(
+            [
+                Detection(bbox=(x - 30, 60.0, x + 30, 120.0), confidence=0.92),
+                Detection(bbox=(x - 30, 126.0, x + 30, 186.0), confidence=0.92),
+            ]
+        )
+    counter = _run_counter(rows, CounterConfig(trigger_x_m=1.6, exit_x_min_m=1.7, exit_x_max_m=2.4))
+    assert counter.cumulative_count == 2
+
+
+def test_min_approach_ignores_track_born_at_the_line() -> None:
+    """With min_approach_m set, an ID first seen right at the trigger is not counted."""
+    rows = [[Detection(bbox=(x - 25, 60.0, x + 25, 110.0), confidence=0.92)] for x in (155.0, 165.0, 175.0, 185.0)]
+    cfg = dict(trigger_x_m=1.6, exit_x_min_m=1.7, exit_x_max_m=2.4)
+    assert _run_counter(rows, CounterConfig(**cfg)).cumulative_count == 1
+    assert _run_counter(rows, CounterConfig(min_approach_m=0.2, **cfg)).cumulative_count == 0

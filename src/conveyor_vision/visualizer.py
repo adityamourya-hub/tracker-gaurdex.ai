@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
 import cv2
 import numpy as np
@@ -40,6 +40,13 @@ class PipelineVisualizer:
             (80, 225, 235),
             (110, 240, 175),
         ]
+        # Zones and the trigger line span the calibrated belt width, not a fixed 1 m.
+        world_y = [float(pt[1]) for pt in config.calibration.world_points_m]
+        self._belt_y_min_m = min(world_y)
+        self._belt_y_max_m = max(world_y)
+        # IDs already counted, so their boxes can be marked as such.
+        self._counted_ids: Dict[int, float] = {}
+        self._last_event: Optional[Tuple[int, float]] = None
         logger.debug("Exiting PipelineVisualizer.__init__: ready")
 
     def _draw_world_band(
@@ -52,7 +59,7 @@ class PipelineVisualizer:
     ) -> None:
         """Render a translucent perspective-aligned zone band across the belt width.
 
-        Projects the four metric corners [x_min_m..x_max_m] x [0.0..1.0] into
+        Projects the four metric corners [x_min_m..x_max_m] x [belt width] into
         camera pixel coordinates and alpha-blends the polygon onto ``canvas``.
 
         Args:
@@ -67,10 +74,10 @@ class PipelineVisualizer:
         """
         logger.debug("Entering PipelineVisualizer._draw_world_band: x=[%.2f, %.2f]", x_min_m, x_max_m)
         corners = [
-            self.calibrator.world_to_pixel((x_min_m, 0.0)),
-            self.calibrator.world_to_pixel((x_max_m, 0.0)),
-            self.calibrator.world_to_pixel((x_max_m, 1.0)),
-            self.calibrator.world_to_pixel((x_min_m, 1.0)),
+            self.calibrator.world_to_pixel((x_min_m, self._belt_y_min_m)),
+            self.calibrator.world_to_pixel((x_max_m, self._belt_y_min_m)),
+            self.calibrator.world_to_pixel((x_max_m, self._belt_y_max_m)),
+            self.calibrator.world_to_pixel((x_min_m, self._belt_y_max_m)),
         ]
         poly = np.array(corners, dtype=np.int32)
         overlay = canvas.copy()
@@ -100,14 +107,21 @@ class PipelineVisualizer:
         """
         logger.debug("Entering PipelineVisualizer.render: frame=%d", result.frame_idx)
         canvas = frame.copy()
+        for event in result.new_count_events:
+            self._counted_ids[event.track_id] = event.speed_mps
+            self._last_event = (event.track_id, event.speed_mps)
         vis_cfg = self.config.visualizer
         cnt_cfg = self.config.counter
 
         if vis_cfg.draw_zones:
             self._draw_world_band(canvas, cnt_cfg.entry_x_min_m, cnt_cfg.entry_x_max_m, (255, 190, 40), 0.14)
             self._draw_world_band(canvas, cnt_cfg.exit_x_min_m, cnt_cfg.exit_x_max_m, (70, 210, 90), 0.14)
-            p_top = tuple(int(round(v)) for v in self.calibrator.world_to_pixel((cnt_cfg.trigger_x_m, 0.0)))
-            p_bot = tuple(int(round(v)) for v in self.calibrator.world_to_pixel((cnt_cfg.trigger_x_m, 1.0)))
+            p_top = tuple(
+                int(round(v)) for v in self.calibrator.world_to_pixel((cnt_cfg.trigger_x_m, self._belt_y_min_m))
+            )
+            p_bot = tuple(
+                int(round(v)) for v in self.calibrator.world_to_pixel((cnt_cfg.trigger_x_m, self._belt_y_max_m))
+            )
             line_col = (50, 240, 255) if not result.new_count_events else (40, 255, 80)
             cv2.line(canvas, p_top, p_bot, line_col, 3, cv2.LINE_AA)
             cv2.putText(
@@ -149,7 +163,11 @@ class PipelineVisualizer:
             if sp_est is not None:
                 label = f"ID {track.track_id} | {sp_est.speed_mps:.2f} m/s"
             else:
-                label = f"ID {track.track_id} | init"
+                # Speed needs a few positions on the belt before it is reliable.
+                label = f"ID {track.track_id} | measuring"
+            if track.track_id in self._counted_ids:
+                label += " | counted"
+                cv2.rectangle(canvas, (x1, y1), (x2, y2), (40, 255, 80), 4)
 
             (tw, th), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.55, 2)
             ly = max(th + 8, y1)
@@ -216,6 +234,21 @@ class PipelineVisualizer:
         fill_w = int(round(gauge_w * fill_ratio))
         if fill_w > 0:
             cv2.rectangle(canvas, (gauge_x1, gauge_y1), (gauge_x1 + fill_w, gauge_y1 + gauge_h), state_color, -1)
+
+        on_belt = sum(1 for t in result.tracks if t.time_since_update <= 2)
+        last_txt = "LAST COUNTED: -"
+        if self._last_event is not None:
+            last_txt = f"LAST COUNTED: ID {self._last_event[0]} at {self._last_event[1]:.2f} m/s"
+        cv2.putText(
+            canvas,
+            f"ON BELT: {on_belt}   {last_txt}",
+            (w - 520, 34),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.6,
+            (235, 240, 245),
+            2,
+            cv2.LINE_AA,
+        )
 
         fps_est = 1000.0 / max(1e-3, result.processing_ms)
         cv2.putText(
