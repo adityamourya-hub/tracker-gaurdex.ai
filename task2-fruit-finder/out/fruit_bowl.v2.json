@@ -1,0 +1,635 @@
+{
+  "image": "fruit_bowl",
+  "config": {
+    "name": "2 clicks per product",
+    "exemplars": {
+      "apple": [
+        [
+          105,
+          168,
+          145,
+          190
+        ],
+        [
+          845,
+          285,
+          140,
+          230
+        ]
+      ],
+      "orange": [
+        [
+          122,
+          325,
+          262,
+          232
+        ],
+        [
+          640,
+          330,
+          250,
+          262
+        ]
+      ]
+    }
+  },
+  "detections": [
+    {
+      "label": "orange",
+      "centre": [
+        766,
+        468
+      ],
+      "radius": 125,
+      "box": [
+        641,
+        343,
+        250,
+        250
+      ],
+      "score": 0.893,
+      "window_score": 0.8,
+      "colour_dist": {
+        "apple": 0.832,
+        "orange": 0.014
+      },
+      "texture": 2.71
+    },
+    {
+      "label": "orange",
+      "centre": [
+        228,
+        436
+      ],
+      "radius": 106,
+      "box": [
+        122,
+        330,
+        212,
+        212
+      ],
+      "score": 0.799,
+      "window_score": 0.74,
+      "colour_dist": {
+        "apple": 0.904,
+        "orange": 0.141
+      },
+      "texture": 0.86
+    },
+    {
+      "label": "apple",
+      "centre": [
+        174,
+        270
+      ],
+      "radius": 73,
+      "box": [
+        101,
+        197,
+        146,
+        146
+      ],
+      "score": 0.779,
+      "window_score": 0.77,
+      "colour_dist": {
+        "apple": 0.211,
+        "orange": 0.842
+      },
+      "texture": 2.08
+    },
+    {
+      "label": "orange",
+      "centre": [
+        331,
+        238
+      ],
+      "radius": 106,
+      "box": [
+        225,
+        132,
+        212,
+        212
+      ],
+      "score": 0.716,
+      "window_score": 0.67,
+      "colour_dist": {
+        "apple": 0.924,
+        "orange": 0.239
+      },
+      "texture": 1.18
+    },
+    {
+      "label": "apple",
+      "centre": [
+        868,
+        331
+      ],
+      "radius": 73,
+      "box": [
+        795,
+        258,
+        146,
+        146
+      ],
+      "score": 0.691,
+      "window_score": 0.662,
+      "colour_dist": {
+        "apple": 0.281,
+        "orange": 0.818
+      },
+      "texture": 3.32
+    },
+    {
+      "label": "apple",
+      "centre": [
+        542,
+        177
+      ],
+      "radius": 60,
+      "box": [
+        482,
+        117,
+        120,
+        120
+      ],
+      "score": 0.661,
+      "window_score": 0.634,
+      "colour_dist": {
+        "apple": 0.312,
+        "orange": 0.851
+      },
+      "texture": 3.4
+    },
+    {
+      "label": "apple",
+      "centre": [
+        923,
+        440
+      ],
+      "radius": 47,
+      "box": [
+        876,
+        393,
+        94,
+        94
+      ],
+      "score": 0.643,
+      "window_score": 0.552,
+      "colour_dist": {
+        "apple": 0.267,
+        "orange": 0.857
+      },
+      "texture": 4.13
+    },
+    {
+      "label": "apple",
+      "centre": [
+        593,
+        481
+      ],
+      "radius": 38,
+      "box": [
+        555,
+        443,
+        76,
+        76
+      ],
+      "score": 0.64,
+      "window_score": 0.573,
+      "colour_dist": {
+        "apple": 0.293,
+        "orange": 0.824
+      },
+      "texture": 1.42
+    },
+    {
+      "label": "orange",
+      "centre": [
+        465,
+        542
+      ],
+      "radius": 106,
+      "box": [
+        359,
+        436,
+        212,
+        212
+      ],
+      "score": 0.609,
+      "window_score": 0.694,
+      "colour_dist": {
+        "apple": 0.889,
+        "orange": 0.476
+      },
+      "texture": 1.72
+    },
+    {
+      "label": "orange",
+      "centre": [
+        708,
+        177
+      ],
+      "radius": 106,
+      "box": [
+        602,
+        71,
+        212,
+        212
+      ],
+      "score": 0.608,
+      "window_score": 0.63,
+      "colour_dist": {
+        "apple": 0.91,
+        "orange": 0.414
+      },
+      "texture": 1.57
+    },
+    {
+      "label": "apple",
+      "centre": [
+        609,
+        536
+      ],
+      "radius": 38,
+      "box": [
+        571,
+        498,
+        76,
+        76
+      ],
+      "score": 0.602,
+      "window_score": 0.541,
+      "colour_dist": {
+        "apple": 0.338,
+        "orange": 0.854
+      },
+      "texture": 1.91
+    },
+    {
+      "label": "apple",
+      "centre": [
+        612,
+        395
+      ],
+      "radius": 60,
+      "box": [
+        552,
+        335,
+        120,
+        120
+      ],
+      "score": 0.593,
+      "window_score": 0.504,
+      "colour_dist": {
+        "apple": 0.317,
+        "orange": 0.717
+      },
+      "texture": 2.8
+    },
+    {
+      "label": "apple",
+      "centre": [
+        436,
+        395
+      ],
+      "radius": 60,
+      "box": [
+        376,
+        335,
+        120,
+        120
+      ],
+      "score": 0.563,
+      "window_score": 0.456,
+      "colour_dist": {
+        "apple": 0.33,
+        "orange": 0.707
+      },
+      "texture": 3.94
+    },
+    {
+      "label": "orange",
+      "centre": [
+        526,
+        331
+      ],
+      "radius": 87,
+      "box": [
+        439,
+        244,
+        174,
+        174
+      ],
+      "score": 0.542,
+      "window_score": 0.52,
+      "colour_dist": {
+        "apple": 0.691,
+        "orange": 0.435
+      },
+      "texture": 2.28
+    },
+    {
+      "label": "orange",
+      "centre": [
+        817,
+        241
+      ],
+      "radius": 56,
+      "box": [
+        761,
+        185,
+        112,
+        112
+      ],
+      "score": 0.531,
+      "window_score": 0.455,
+      "colour_dist": {
+        "apple": 0.723,
+        "orange": 0.392
+      },
+      "texture": 0.87
+    }
+  ],
+  "candidates": [
+    {
+      "centre": [
+        766,
+        468
+      ],
+      "r": 125,
+      "window_score": 0.8,
+      "label": "orange",
+      "colour_dist": {
+        "apple": 0.832,
+        "orange": 0.014
+      },
+      "texture": 2.71,
+      "texture_ok": true,
+      "accepted": true
+    },
+    {
+      "centre": [
+        174,
+        270
+      ],
+      "r": 73,
+      "window_score": 0.77,
+      "label": "apple",
+      "colour_dist": {
+        "apple": 0.211,
+        "orange": 0.842
+      },
+      "texture": 2.08,
+      "texture_ok": true,
+      "accepted": true
+    },
+    {
+      "centre": [
+        228,
+        436
+      ],
+      "r": 106,
+      "window_score": 0.74,
+      "label": "orange",
+      "colour_dist": {
+        "apple": 0.904,
+        "orange": 0.141
+      },
+      "texture": 0.86,
+      "texture_ok": true,
+      "accepted": true
+    },
+    {
+      "centre": [
+        465,
+        542
+      ],
+      "r": 106,
+      "window_score": 0.694,
+      "label": "orange",
+      "colour_dist": {
+        "apple": 0.889,
+        "orange": 0.476
+      },
+      "texture": 1.72,
+      "texture_ok": true,
+      "accepted": true
+    },
+    {
+      "centre": [
+        331,
+        238
+      ],
+      "r": 106,
+      "window_score": 0.67,
+      "label": "orange",
+      "colour_dist": {
+        "apple": 0.924,
+        "orange": 0.239
+      },
+      "texture": 1.18,
+      "texture_ok": true,
+      "accepted": true
+    },
+    {
+      "centre": [
+        868,
+        331
+      ],
+      "r": 73,
+      "window_score": 0.662,
+      "label": "apple",
+      "colour_dist": {
+        "apple": 0.281,
+        "orange": 0.818
+      },
+      "texture": 3.32,
+      "texture_ok": true,
+      "accepted": true
+    },
+    {
+      "centre": [
+        542,
+        177
+      ],
+      "r": 60,
+      "window_score": 0.634,
+      "label": "apple",
+      "colour_dist": {
+        "apple": 0.312,
+        "orange": 0.851
+      },
+      "texture": 3.4,
+      "texture_ok": true,
+      "accepted": true
+    },
+    {
+      "centre": [
+        708,
+        177
+      ],
+      "r": 106,
+      "window_score": 0.63,
+      "label": "orange",
+      "colour_dist": {
+        "apple": 0.91,
+        "orange": 0.414
+      },
+      "texture": 1.57,
+      "texture_ok": true,
+      "accepted": true
+    },
+    {
+      "centre": [
+        593,
+        481
+      ],
+      "r": 38,
+      "window_score": 0.573,
+      "label": "apple",
+      "colour_dist": {
+        "apple": 0.293,
+        "orange": 0.824
+      },
+      "texture": 1.42,
+      "texture_ok": true,
+      "accepted": true
+    },
+    {
+      "centre": [
+        923,
+        440
+      ],
+      "r": 47,
+      "window_score": 0.552,
+      "label": "apple",
+      "colour_dist": {
+        "apple": 0.267,
+        "orange": 0.857
+      },
+      "texture": 4.13,
+      "texture_ok": true,
+      "accepted": true
+    },
+    {
+      "centre": [
+        609,
+        536
+      ],
+      "r": 38,
+      "window_score": 0.541,
+      "label": "apple",
+      "colour_dist": {
+        "apple": 0.338,
+        "orange": 0.854
+      },
+      "texture": 1.91,
+      "texture_ok": true,
+      "accepted": true
+    },
+    {
+      "centre": [
+        526,
+        331
+      ],
+      "r": 87,
+      "window_score": 0.52,
+      "label": "orange",
+      "colour_dist": {
+        "apple": 0.691,
+        "orange": 0.435
+      },
+      "texture": 2.28,
+      "texture_ok": true,
+      "accepted": true
+    },
+    {
+      "centre": [
+        328,
+        56
+      ],
+      "r": 60,
+      "window_score": 0.508,
+      "label": "apple",
+      "colour_dist": {
+        "apple": 0.578,
+        "orange": 0.937
+      },
+      "texture": 5.44,
+      "texture_ok": false,
+      "accepted": false
+    },
+    {
+      "centre": [
+        612,
+        395
+      ],
+      "r": 60,
+      "window_score": 0.504,
+      "label": "apple",
+      "colour_dist": {
+        "apple": 0.317,
+        "orange": 0.717
+      },
+      "texture": 2.8,
+      "texture_ok": true,
+      "accepted": true
+    },
+    {
+      "centre": [
+        436,
+        395
+      ],
+      "r": 60,
+      "window_score": 0.456,
+      "label": "apple",
+      "colour_dist": {
+        "apple": 0.33,
+        "orange": 0.707
+      },
+      "texture": 3.94,
+      "texture_ok": true,
+      "accepted": true
+    },
+    {
+      "centre": [
+        817,
+        241
+      ],
+      "r": 56,
+      "window_score": 0.455,
+      "label": "orange",
+      "colour_dist": {
+        "apple": 0.723,
+        "orange": 0.392
+      },
+      "texture": 0.87,
+      "texture_ok": true,
+      "accepted": true
+    },
+    {
+      "centre": [
+        414,
+        97
+      ],
+      "r": 38,
+      "window_score": 0.371,
+      "label": "apple",
+      "colour_dist": {
+        "apple": 0.532,
+        "orange": 0.852
+      },
+      "texture": 7.3,
+      "texture_ok": false,
+      "accepted": false
+    }
+  ],
+  "stage_ms": {
+    "preprocess": 8.5,
+    "describe_exemplars": 2.0,
+    "likelihood": 7.3,
+    "search": 42.5,
+    "match": 7.8,
+    "total": 68.1
+  }
+}
