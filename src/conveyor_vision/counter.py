@@ -73,6 +73,7 @@ class MultiZoneCounter:
         """
         logger.debug("Entering MultiZoneCounter.update: frame=%d tracks=%d", frame_idx, len(tracks))
         new_events: List[CountEvent] = []
+        live_tracks = [t for t in tracks if t.history and t.time_since_update == 0]
 
         for track in tracks:
             if not track.history or track.time_since_update > 0:
@@ -101,6 +102,9 @@ class MultiZoneCounter:
                 and tid not in self._counted_ids
                 and (frame_idx - mem.last_counted_frame) >= self.config.cooldown_frames
             ):
+                # An ID first seen right at the line is usually a re-born track of an
+                # object that was already followed upstream; don't count it again.
+                approached = mem.first_x_m <= self.config.trigger_x_m - self.config.min_approach_m
                 crossed_trigger = mem.prev_x_m < self.config.trigger_x_m <= curr_x
                 in_exit_after_entry = (
                     mem.seen_pre_trigger
@@ -108,7 +112,12 @@ class MultiZoneCounter:
                 )
                 moved_forward = (curr_x - mem.first_x_m) > 0.04 and (curr_x - mem.prev_x_m) >= -0.02
 
-                if (crossed_trigger or in_exit_after_entry) and moved_forward:
+                if (
+                    (crossed_trigger or in_exit_after_entry)
+                    and moved_forward
+                    and approached
+                    and not self._is_fragment(track, live_tracks)
+                ):
                     self.cumulative_count += 1
                     mem.last_counted_frame = frame_idx
                     self._counted_ids[tid] = frame_idx
@@ -142,3 +151,32 @@ class MultiZoneCounter:
             self.cumulative_count,
         )
         return new_events
+
+    def _is_fragment(self, track: Track, live_tracks: List[Track]) -> bool:
+        """Return True when ``track``'s box lies mostly inside a larger live track's box.
+
+        The classical detector sometimes splits one parcel into a large box and a
+        small piece, and both get track IDs. Counting only the larger one avoids a
+        double count, while genuinely touching parcels (whose boxes overlap only at
+        the seam) are unaffected.
+
+        Args:
+            track: Candidate track about to be counted.
+            live_tracks: Tracks updated on the current frame.
+
+        Returns:
+            True if the candidate should be treated as a fragment and skipped.
+        """
+        x1, y1, x2, y2 = track.bbox
+        area = max(1.0, (x2 - x1) * (y2 - y1))
+        for other in live_tracks:
+            if other.track_id == track.track_id:
+                continue
+            ox1, oy1, ox2, oy2 = other.bbox
+            if (ox2 - ox1) * (oy2 - oy1) <= area:
+                continue
+            iw = max(0.0, min(x2, ox2) - max(x1, ox1))
+            ih = max(0.0, min(y2, oy2) - max(y1, oy1))
+            if (iw * ih) / area >= self.config.max_containment_ratio:
+                return True
+        return False

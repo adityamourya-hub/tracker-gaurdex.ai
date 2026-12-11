@@ -135,13 +135,13 @@ Code: `src/conveyor_vision/pipeline.py`, `scripts/serve_dashboard.py`
 
 I tested on a synthetic video because there was no labelled real footage, and a synthetic scene gives exact ground truth for every frame. The generator (`src/conveyor_vision/synthetic.py`) produces a 16-second, 480-frame clip at 30 FPS with a tilted camera, touching pairs, a cluster of three parcels, stretches of empty belt, a full stop and restart, brightness changes and moving shadows.
 
-These numbers come from `python3 -m scripts.record_demo` and are saved in `data/demo_metrics.json`:
+These numbers come from running the pipeline on `data/synthetic_conveyor.mp4` (`python3 -m scripts.record_demo` regenerates the clip and the numbers) and are saved in `data/demo_metrics.json`:
 
 | Metric | Result |
 | --- | --- |
 | Count (predicted / ground truth) | 14 / 14 |
 | Belt speed mean absolute error | 0.015 m/s |
-| Per-object speed mean absolute error | 0.114 m/s |
+| Per-object speed mean absolute error | 0.102 m/s |
 | Belt stopped/moving state accuracy | 99.4 % |
 | Processing time per 1280x720 frame | 67 ms mean, 75 ms p95 (on my laptop CPU) |
 
@@ -151,7 +151,7 @@ Some honest context for these numbers:
 - **Speed depends heavily on hardware.** On a slower 4-core cloud VM the same run took about 130 ms per frame, which is roughly 7 to 8 FPS. Most of that time goes to the dense optical flow for the belt speed.
 - **Real footage will be harder.** Real parcels have height, belts can be plain and textureless, and lighting can be worse than in the simulation.
 
-I have since run it on three free real conveyor clips from Pexels. Belt speed and stop detection held up, but counting did not: the classical detector over-counts when it splits or merges parcels and misses dark mailers. Details, numbers and a one-command reproduction are in [docs/REAL_FOOTAGE.md](docs/REAL_FOOTAGE.md).
+I have since run it on three free real conveyor clips from Pexels. Belt speed and stop detection held up. Counting is the weak spot: 10 against a hand count of 8 on the parcels clip, and worse on the crowded clips, because the classical detector splits or merges objects. Details, numbers and a one-command reproduction are in [docs/REAL_FOOTAGE.md](docs/REAL_FOOTAGE.md).
 
 ---
 
