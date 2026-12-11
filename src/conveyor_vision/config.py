@@ -58,6 +58,9 @@ class DetectorConfig(BaseModel):
     bg_var_threshold: float = Field(default=24.0, gt=0.0)
     watershed_dist_ratio: float = Field(default=0.42, gt=0.0, lt=1.0)
     morph_kernel_size: int = Field(default=5, ge=3)
+    # 0 disables. When > 0, pixels this many CIELAB L units (0-255 scale) darker
+    # than the belt also count as foreground, so dark parcels are detected.
+    dark_margin_l: float = Field(default=0.0, ge=0.0)
     class_names: Dict[int, str] = Field(default_factory=lambda: {0: "parcel"})
 
 
@@ -82,6 +85,13 @@ class CounterConfig(BaseModel):
     exit_x_max_m: float = 2.30
     cooldown_frames: int = Field(default=25, ge=1)
     max_counted_ids: int = Field(default=5000, ge=100)
+    # Optional: a track must first be seen at least this far upstream of the trigger line
+    # to be counted, so an ID that is re-born at the line after a tracking
+    # switch does not count the same object twice.
+    min_approach_m: float = Field(default=0.0, ge=0.0)
+    # A box lying mostly inside another live track's box is treated as a
+    # fragment of that object (e.g. a parcel split in two) and not counted.
+    max_containment_ratio: float = Field(default=0.6, gt=0.0, le=1.0)
 
 
 class ObjectSpeedConfig(BaseModel):

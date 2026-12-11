@@ -21,6 +21,10 @@ from conveyor_vision.types import Detection
 
 logger = get_logger(__name__)
 
+# Distance-map peak search runs at most at this blob half-width (px); larger
+# blobs are downscaled first so the dilation kernel stays small.
+_PEAK_MAX_DIST_PX = 80.0
+
 
 class BaseDetector(ABC):
     """Abstract base interface implemented by all object detection backends."""
@@ -211,13 +215,33 @@ class AdaptiveForegroundDetector(BaseDetector):
             logger.debug("Exiting _split_touching_component: degenerate distance map")
             return []
 
-        peak_kernel_size = max(19, int(round(max_dist * 1.05)) | 1)
+        # Peak finding dilates the distance map with a kernel about as wide as the
+        # blob itself, which is O(area * kernel) and takes seconds per frame for the
+        # large parcels seen in real footage. Above ``_PEAK_MAX_DIST_PX`` the peaks
+        # are found on a proportionally downscaled mask instead; the result is the
+        # same up to rounding because every threshold here scales with max_dist.
+        peak_dist = dist
+        peak_scale = 1.0
+        if max_dist > _PEAK_MAX_DIST_PX:
+            peak_scale = _PEAK_MAX_DIST_PX / max_dist
+            small_w = max(1, int(round(comp_mask.shape[1] * peak_scale)))
+            small_h = max(1, int(round(comp_mask.shape[0] * peak_scale)))
+            small_mask = cv2.resize(comp_mask, (small_w, small_h), interpolation=cv2.INTER_NEAREST)
+            peak_dist = cv2.distanceTransform(small_mask, cv2.DIST_L2, 5)
+        peak_max = float(np.max(peak_dist))
+        peak_kernel_size = max(19, int(round(peak_max * 1.05)) | 1)
         peak_kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (peak_kernel_size, peak_kernel_size))
-        local_max = (dist == cv2.dilate(dist, peak_kernel)) & (
-            dist >= max(10.0, self.config.watershed_dist_ratio * max_dist)
+        local_max = (peak_dist == cv2.dilate(peak_dist, peak_kernel)) & (
+            peak_dist >= max(10.0 * peak_scale, self.config.watershed_dist_ratio * peak_max)
         )
         num_seeds, seed_labels = cv2.connectedComponents(local_max.astype(np.uint8))
         num_peaks = num_seeds - 1
+        if peak_scale < 1.0 and num_peaks > 1:
+            seed_labels = cv2.resize(
+                seed_labels.astype(np.uint16),
+                (comp_mask.shape[1], comp_mask.shape[0]),
+                interpolation=cv2.INTER_NEAREST,
+            ).astype(np.int32)
 
         if num_peaks <= 1:
             ys, xs = np.where(comp_mask > 0)
@@ -296,6 +320,11 @@ class AdaptiveForegroundDetector(BaseDetector):
         chroma_dist = np.sqrt(da * da + db * db)
         lum_pos = np.maximum(0.0, dl)
         score_map = 1.65 * chroma_dist + 0.85 * lum_pos
+        if self.config.dark_margin_l > 0.0:
+            # Much darker than the belt (e.g. black mailers on a grey belt). The
+            # margin keeps ordinary shadows, which are only mildly darker, out.
+            lum_neg = np.maximum(0.0, -dl - float(self.config.dark_margin_l))
+            score_map = score_map + 0.85 * lum_neg
 
         fg_mask = (score_map > float(self.config.bg_var_threshold)).astype(np.uint8) * 255
         if roi_mask is not None:
