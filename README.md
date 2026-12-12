@@ -13,6 +13,19 @@ This repository holds two separate tasks. Each one has its own folder, code, dep
 
 **The problem.** A CCTV camera watches a conveyor belt. The plant manager wants three live numbers: how many objects have passed, the speed of each object, and the speed of the belt itself. The system must cope with objects that touch, uneven spacing, a belt that slows or stops, and changing light.
 
+![Conveyor tracker running](task1-conveyor-tracker/docs/images/demo_run.gif)
+
+*Fresh run on 2026-12-12 (`python3 -m scripts.record_demo` on a 2-core CPU, frames downsampled to
+6 fps for the GIF). It generates the synthetic belt video, runs the full pipeline and scores it against
+exact ground truth: 14/14 counted, belt speed off by 0.0148 m/s on average, running/stopped right on
+99.4 % of frames, 115 ms per 1280×720 frame. All 13 tests pass.*
+
+<details><summary>Console output of that run</summary>
+
+![Run log](task1-conveyor-tracker/docs/images/demo_run_log.png)
+
+</details>
+
 | Synthetic scene, belt running | Synthetic scene, belt stopped |
 | --- | --- |
 | ![synthetic running](task1-conveyor-tracker/docs/images/synthetic_running.jpg) | ![synthetic stopped](task1-conveyor-tracker/docs/images/synthetic_belt_stopped.jpg) |
