@@ -1,5 +1,10 @@
 # GuardeX computer-vision assignment
 
+<!-- portfolio-context -->
+**Research track — Perception.** Industrial vision case study in calibrated measurement and tracking. [Research index](https://github.com/adityamourya-hub).
+<!-- /portfolio-context -->
+
+
 This repository holds two separate tasks. Each one has its own folder, code, dependencies and README.
 
 | | Task | Folder | Approach |
